@@ -219,6 +219,7 @@ export default function App() {
             profile={profile}
             token={token}
             language={language}
+            onLanguageChange={handleLanguageChange}
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
             dailyLog={dailyLog}

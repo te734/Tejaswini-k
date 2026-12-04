@@ -5,6 +5,7 @@ import {
   Droplets,
   Flame,
   Footprints,
+  Globe,
   Plus,
   Scale,
   Sparkles,
@@ -24,7 +25,7 @@ import {
   calculateDailyTargets,
   estimateStepCalories,
 } from '../data/nutritionData';
-import { t } from '../i18n/translations';
+import { SUPPORTED_LANGUAGES, t } from '../i18n/translations';
 import {
   BmiGaugeBar,
   CalorieProgressRing,
@@ -38,6 +39,7 @@ interface DashboardTabProps {
   profile: Profile;
   token: string;
   language: LanguageCode;
+  onLanguageChange: (lang: LanguageCode) => void;
   selectedDate: string;
   onSelectDate: (date: string) => void;
   dailyLog: DailyLog;
@@ -52,6 +54,7 @@ export function DashboardTab({
   profile,
   token,
   language,
+  onLanguageChange,
   selectedDate,
   onSelectDate,
   dailyLog,
@@ -281,7 +284,26 @@ export function DashboardTab({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5 bg-[#F4F7F4] border border-[#D4DFD7] rounded-xl px-2.5 py-1.5 min-h-[44px]">
+            <Globe className="w-4 h-4 text-[#0D7A52] shrink-0" />
+            <label htmlFor="dash-lang" className="sr-only">
+              {str.languageLabel}
+            </label>
+            <select
+              id="dash-lang"
+              value={language}
+              onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
+              className="bg-transparent text-xs font-semibold text-[#111C16] focus:outline-none cursor-pointer"
+            >
+              {SUPPORTED_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.nativeName}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="flex items-center gap-2 bg-[#F4F7F4] border border-[#D4DFD7] rounded-xl px-3 py-1.5 min-h-[44px]">
             <Calendar className="w-4 h-4 text-[#0D7A52]" />
             <label htmlFor="dash-date" className="sr-only">

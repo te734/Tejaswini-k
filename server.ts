@@ -17,6 +17,7 @@ import {
   generatePersonalPlanWithGemini,
   generateMoodCravingGuidance,
   askNutritionAssistantWithGemini,
+  generateCustomRecipeWithGemini,
 } from './src/server/gemini.ts';
 
 interface AuthRequest extends Request {
@@ -722,6 +723,31 @@ async function startServer() {
     } catch (err: unknown) {
       console.error('AI assistant error:', err);
       const message = err instanceof Error ? err.message : 'Failed to get nutrition assistant response.';
+      res.status(502).json({ error: message });
+    }
+  });
+
+  // Gemini AI: Generate Custom International / Goal Recipe
+  app.post('/api/ai/recipe', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const { query, language } = req.body ?? {};
+      if (typeof query !== 'string' || !query.trim()) {
+        res.status(400).json({ error: 'Please enter a dish, cuisine, or workout goal.' });
+        return;
+      }
+      const profile = getProfileForUser(req.user!.id) as Record<string, unknown> | undefined;
+      const recipe = await generateCustomRecipeWithGemini({
+        query: query.trim().slice(0, 300),
+        goal: String(profile?.goal || 'weight_loss'),
+        dietType: String(profile?.diet_type || 'vegetarian'),
+        dietaryPreference: String(profile?.dietary_preference || 'balanced'),
+        foodAllergies: String(profile?.food_allergies || ''),
+        language: typeof language === 'string' ? language : req.user!.language,
+      });
+      res.json({ recipe });
+    } catch (err: unknown) {
+      console.error('AI recipe error:', err);
+      const message = err instanceof Error ? err.message : 'Failed to generate custom recipe.';
       res.status(502).json({ error: message });
     }
   });

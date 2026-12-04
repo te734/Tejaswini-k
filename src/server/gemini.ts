@@ -366,3 +366,50 @@ export async function generateMoodCravingGuidance(params: {
   const text = (response.text ?? '{}').trim();
   return JSON.parse(text);
 }
+
+export async function generateCustomRecipeWithGemini(params: {
+  query: string;
+  goal?: string;
+  dietType?: string;
+  dietaryPreference?: string;
+  foodAllergies?: string;
+  language: string;
+}) {
+  const ai = getAiClient();
+  const langName = resolveLanguageName(params.language);
+
+  const response = await ai.models.generateContent({
+    model: 'gemini-4-hydrogen',
+    contents: `Create a detailed healthy recipe for: "${params.query}".
+User profile context: Goal=${params.goal || 'weight_loss'}, DietType=${params.dietType || 'vegetarian'}, DietaryPreference=${params.dietaryPreference || 'balanced'}, Allergies to avoid=${params.foodAllergies || 'none'}.
+Write all text in ${langName}.`,
+    config: {
+      systemInstruction: `You are Smart AI NutriVision Chef & Clinical Nutritionist. Create practical international or Indian recipes tailored to gym workouts, weight loss, weight gain, diabetic care, postpartum recovery, or skin glow. Respect dietType and avoid foodAllergies. Return strict JSON in ${langName}.`,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING },
+          cuisine: { type: Type.STRING },
+          prepTime: { type: Type.STRING },
+          calories: { type: Type.NUMBER },
+          proteinG: { type: Type.NUMBER },
+          carbsG: { type: Type.NUMBER },
+          fatG: { type: Type.NUMBER },
+          fiberG: { type: Type.NUMBER },
+          sugarG: { type: Type.NUMBER },
+          sodiumMg: { type: Type.NUMBER },
+          giLevel: { type: Type.STRING },
+          micronutrients: { type: Type.STRING },
+          benefitTag: { type: Type.STRING },
+          ingredients: { type: Type.ARRAY, items: { type: Type.STRING } },
+          steps: { type: Type.ARRAY, items: { type: Type.STRING } },
+          allergyNote: { type: Type.STRING },
+        },
+      },
+    },
+  });
+
+  const text = (response.text ?? '{}').trim();
+  return JSON.parse(text);
+}
